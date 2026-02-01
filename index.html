@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05080b" />
+  <title>Zikirmatik</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+
+  <!-- Optional fonts (manevî vibe) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="mist"></div>
+  <div class="stars"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">ذ</div>
+      <div>
+        <div class="title">Zikirmatik</div>
+        <div class="subtitle" id="todayLine">Bugün toplam: —</div>
+      </div>
+    </div>
+
+    <div class="row gap">
+      <button class="pillBtn" id="installBtn" title="Ana ekrana yükle">
+        ⬇︎ Yükle
+      </button>
+      <button class="iconBtn" id="settingsBtn" title="Ayarlar">⚙️</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ============= SAYFA: SAYAÇ ============= -->
+    <section class="page" id="pageCounter" data-page="counter">
+      <section class="card headCard">
+        <div class="row between gap">
+          <div class="stack">
+            <div class="label">Zikir</div>
+            <button class="selectBtn" id="dhikrSelectBtn">
+              <span id="dhikrName">—</span>
+              <span class="chev">▾</span>
+            </button>
+          </div>
+
+          <div class="stack">
+            <div class="label">Hedef</div>
+            <button class="selectBtn" id="targetBtn">
+              <span id="targetValue">—</span>
+              <span class="chev">▾</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="progressWrap">
+          <div class="progressBar">
+            <div class="progressFill" id="progressFill"></div>
+          </div>
+          <div class="progressMeta">
+            <span id="progressText">0 / 0</span>
+            <span class="muted" id="remainingText">Kalan: 0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="tapZone" id="tapZone" role="button" aria-label="Zikir artır">
+        <div class="tapInner">
+          <div class="count" id="count">0</div>
+          <div class="tapHint">Kalbini toparla, dokun</div>
+          <div class="mini" id="todayDhikrLine">Bugün (bu zikir): 0</div>
+        </div>
+      </section>
+
+      <section class="row gap actions">
+        <button class="btn" id="undoBtn">↩ Geri Al</button>
+        <button class="btn danger" id="resetBtn">⟲ Sıfırla</button>
+        <button class="btn primary" id="saveBtn">💾 Kaydet</button>
+      </section>
+
+      <section class="card logsCard">
+        <div class="row between">
+          <div class="label">Bugün Kayıtları</div>
+          <button class="linkBtn" id="clearTodayBtn">Bugünü Temizle</button>
+        </div>
+        <div class="logs" id="logs"></div>
+        <div class="muted tiny">Kayıtlar cihazınızda saklanır (offline).</div>
+      </section>
+    </section>
+
+    <!-- ============= SAYFA: İSTATİSTİK ============= -->
+    <section class="page hidden" id="pageStats" data-page="stats">
+      <section class="card">
+        <div class="row between gap">
+          <div>
+            <div class="label">İstatistik</div>
+            <div class="muted tiny">Bugün / 7 gün / 30 gün ve zikir bazlı toplamlar</div>
+          </div>
+
+          <div class="seg">
+            <button class="segBtn active" data-range="today">Bugün</button>
+            <button class="segBtn" data-range="7">7 Gün</button>
+            <button class="segBtn" data-range="30">30 Gün</button>
+          </div>
+        </div>
+
+        <div class="statsGrid">
+          <div class="statCard">
+            <div class="statLabel">Toplam</div>
+            <div class="statValue" id="statTotal">0</div>
+            <div class="statMeta" id="statRangeLine">—</div>
+          </div>
+
+          <div class="statCard">
+            <div class="statLabel">Günlük Ortalama</div>
+            <div class="statValue" id="statAvg">0</div>
+            <div class="statMeta">Seçili aralık</div>
+          </div>
+
+          <div class="statCard">
+            <div class="statLabel">En Çok Okunan</div>
+            <div class="statValue" id="statTopName">—</div>
+            <div class="statMeta" id="statTopCount">0</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row between">
+          <div class="label">Zikir Bazlı Dağılım</div>
+          <button class="linkBtn" id="exportBtn">Dışa Aktar</button>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="muted tiny">Veri dışa aktarma: JSON (kopyala-yapıştır)</div>
+      </section>
+
+      <section class="card">
+        <div class="row between">
+          <div class="label">Veri</div>
+          <button class="linkBtn" id="importBtn">İçe Aktar</button>
+        </div>
+        <div class="muted tiny">
+          Aynı cihazda yedek almak veya başka cihaza taşımak için “Dışa Aktar / İçe Aktar” kullanabilirsin.
+        </div>
+      </section>
+    </section>
+
+    <!-- ============= SAYFA: DUA & FAZİLET ============= -->
+    <section class="page hidden" id="pageDua" data-page="dua">
+      <section class="card">
+        <div class="row between">
+          <div>
+            <div class="label">Dua & Fazilet</div>
+            <div class="muted tiny">Kısa notlar ve gelenekte yaygın şekilde anılan manalar (kesin vaad değildir).</div>
+          </div>
+          <button class="pillBtn" id="addDuaBtn">+ Dua Notu</button>
+        </div>
+
+        <div class="duaBox" id="duaBox"></div>
+      </section>
+
+      <section class="card">
+        <div class="row between">
+          <div class="label">Seçili Zikir Hakkında</div>
+          <button class="linkBtn" id="editFzBtn">Düzenle</button>
+        </div>
+        <div class="fzTitle" id="fzTitle">—</div>
+        <div class="fzText" id="fzText">—</div>
+        <div class="note muted tiny">
+          Not: Bu bölüm “hatırlatma/tefekkür” amaçlıdır. Manevî faydalar kişiden kişiye değişebilir.
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav class="bottomNav">
+    <button class="navBtn active" data-go="counter">
+      <span class="navIco">☾</span>
+      <span class="navTxt">Sayaç</span>
+    </button>
+    <button class="navBtn" data-go="stats">
+      <span class="navIco">⌁</span>
+      <span class="navTxt">İstatistik</span>
+    </button>
+    <button class="navBtn" data-go="dua">
+      <span class="navIco">✦</span>
+      <span class="navTxt">Dua</span>
+    </button>
+  </nav>
+
+  <!-- MODAL -->
+  <div class="modal hidden" id="modal">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheetHead">
+        <div class="sheetTitle" id="modalTitle">—</div>
+        <button class="iconBtn" id="closeModalBtn">✕</button>
+      </div>
+      <div class="sheetBody" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
